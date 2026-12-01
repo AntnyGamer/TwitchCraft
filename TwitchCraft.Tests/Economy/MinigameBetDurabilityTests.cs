@@ -17,7 +17,7 @@ public sealed class MinigameBetDurabilityTests
         using TemporaryDirectory directory = new();
         string path = Path.Combine(directory.Path, "viewer_tokens.db");
         TokenService first = new(path, static () => 0);
-        try
+        using (TokenDatabaseCleanup.For(first))
         {
             first.Load(0);
             first.Award("viewer", 100);
@@ -25,32 +25,20 @@ public sealed class MinigameBetDurabilityTests
             Assert.True(first.TrySpendForMinigameBet("@VIEWER", 10));
             Assert.Equal(65, first.GetBalance("viewer"));
         }
-        finally
-        {
-            first.Close();
-        }
 
         TokenService recovered = new(path, static () => 0);
-        try
+        using (TokenDatabaseCleanup.For(recovered))
         {
             recovered.Load(0);
             Assert.Equal(100, recovered.GetBalance("viewer"));
             Assert.False(recovered.TryCompleteMinigameBets([new("viewer", 35)]));
         }
-        finally
-        {
-            recovered.Close();
-        }
 
         TokenService reopened = new(path, static () => 0);
-        try
+        using (TokenDatabaseCleanup.For(reopened))
         {
             reopened.Load(0);
             Assert.Equal(100, reopened.GetBalance("viewer"));
-        }
-        finally
-        {
-            reopened.Close();
         }
     }
 
@@ -59,7 +47,7 @@ public sealed class MinigameBetDurabilityTests
     {
         using TemporaryDirectory directory = new();
         TokenService tokens = new(Path.Combine(directory.Path, "viewer_tokens.db"), static () => 0);
-        try
+        using (TokenDatabaseCleanup.For(tokens))
         {
             tokens.Load(0);
             tokens.Award(["alice", "bob"], 100);
@@ -71,10 +59,6 @@ public sealed class MinigameBetDurabilityTests
             Assert.False(tokens.TryCompleteMinigameBets([new("alice", 50)]));
             Assert.Equal(125, tokens.GetBalance("alice"));
         }
-        finally
-        {
-            tokens.Close();
-        }
     }
 
     [Fact]
@@ -83,7 +67,7 @@ public sealed class MinigameBetDurabilityTests
         using TemporaryDirectory directory = new();
         string path = Path.Combine(directory.Path, "viewer_tokens.db");
         TokenService tokens = new(path, static () => 0);
-        try
+        using (TokenDatabaseCleanup.For(tokens))
         {
             tokens.Load(0);
             tokens.Award("viewer", 100);
@@ -108,10 +92,6 @@ public sealed class MinigameBetDurabilityTests
             Assert.True(tokens.TryCompleteMinigameBets([new("viewer", 50)]));
             Assert.Equal(125, tokens.GetBalance("viewer"));
         }
-        finally
-        {
-            tokens.Close();
-        }
     }
 
     [Fact]
@@ -120,7 +100,7 @@ public sealed class MinigameBetDurabilityTests
         using TemporaryDirectory directory = new();
         string path = Path.Combine(directory.Path, "viewer_tokens.db");
         TokenService tokens = new(path, static () => 0);
-        try
+        using (TokenDatabaseCleanup.For(tokens))
         {
             tokens.Load(0);
             tokens.Award("winner", 100);
@@ -142,10 +122,6 @@ public sealed class MinigameBetDurabilityTests
             Assert.Equal(125, tokens.GetBalance("winner"));
             Assert.False(tokens.TryCompleteMinigameBets([new("winner", 50)]));
         }
-        finally
-        {
-            tokens.Close();
-        }
     }
 
     [Fact]
@@ -154,7 +130,7 @@ public sealed class MinigameBetDurabilityTests
         using TemporaryDirectory directory = new();
         string path = Path.Combine(directory.Path, "viewer_tokens.db");
         TokenService tokens = new(path, static () => 0);
-        try
+        using (TokenDatabaseCleanup.For(tokens))
         {
             tokens.Load(0);
             tokens.Award(["alice", "bob"], 100);
@@ -175,21 +151,13 @@ public sealed class MinigameBetDurabilityTests
             Assert.True(tokens.TryCompleteMinigameBets([]));
             Assert.False(tokens.TryCompleteMinigameBets([]));
         }
-        finally
-        {
-            tokens.Close();
-        }
 
         TokenService reopened = new(path, static () => 0);
-        try
+        using (TokenDatabaseCleanup.For(reopened))
         {
             reopened.Load(0);
             Assert.Equal(75, reopened.GetBalance("alice"));
             Assert.Equal(70, reopened.GetBalance("bob"));
-        }
-        finally
-        {
-            reopened.Close();
         }
     }
 

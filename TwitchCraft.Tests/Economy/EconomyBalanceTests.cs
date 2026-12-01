@@ -18,7 +18,7 @@ public sealed class EconomyBalanceTests
         using TemporaryDirectory directory = new();
         TokenStore store = new(Path.Combine(directory.Path, "viewer_tokens.db"));
 
-        try
+        using (TokenDatabaseCleanup.For(store))
         {
             Assert.True(store.AdjustBalances([new KeyValuePair<string, int>(" Solo ", 4)]));
             Assert.Equal(4, store.GetBalance("solo"));
@@ -27,10 +27,6 @@ public sealed class EconomyBalanceTests
             Assert.Equal(2, adjustedCount);
             Assert.Equal(6, store.GetBalance("alice"));
             Assert.Equal(6, store.GetBalance("BOB"));
-        }
-        finally
-        {
-            store.CloseConnection();
         }
     }
 
@@ -45,7 +41,7 @@ public sealed class EconomyBalanceTests
             .ToList();
         liveRoster.Insert(317, "randomdudereincarnatedx3");
 
-        try
+        using (TokenDatabaseCleanup.For(store))
         {
             int adjustedCount = store.AdjustBalances(liveRoster, 25);
 
@@ -58,22 +54,14 @@ public sealed class EconomyBalanceTests
             Assert.Equal(5, store.AdjustBalance(" @RandomDudeReincarnatedX3 ", 5));
             Assert.Equal(30, store.GetBalance("randomdudereincarnatedx3"));
         }
-        finally
-        {
-            store.CloseConnection();
-        }
 
         TokenStore reopened = new(databasePath);
-        try
+        using (TokenDatabaseCleanup.For(reopened))
         {
             foreach (string viewer in liveRoster)
             {
                 Assert.Equal(viewer == "randomdudereincarnatedx3" ? 30 : 25, reopened.GetBalance(viewer.ToUpperInvariant()));
             }
-        }
-        finally
-        {
-            reopened.CloseConnection();
         }
     }
 
@@ -83,7 +71,7 @@ public sealed class EconomyBalanceTests
         using TemporaryDirectory directory = new();
         TokenStore store = new(Path.Combine(directory.Path, "viewer_tokens.db"));
 
-        try
+        using (TokenDatabaseCleanup.For(store))
         {
             store.AdjustBalance("viewer", 90);
             store.AdjustBalance("viewer", 25, maximumBalance: 100);
@@ -94,10 +82,6 @@ public sealed class EconomyBalanceTests
             store.AdjustBalance("viewer", 50, maximumBalance: 100);
             Assert.Equal(100, store.GetBalance("viewer"));
         }
-        finally
-        {
-            store.CloseConnection();
-        }
     }
 
     [Fact]
@@ -106,7 +90,7 @@ public sealed class EconomyBalanceTests
         using TemporaryDirectory directory = new();
         TokenStore store = new(Path.Combine(directory.Path, "viewer_tokens.db"));
 
-        try
+        using (TokenDatabaseCleanup.For(store))
         {
             store.AdjustBalance("viewer", 90);
             FollowRewardResult result = store.TryRewardFollower(
@@ -127,10 +111,6 @@ public sealed class EconomyBalanceTests
             Assert.Equal(0, repeatedAward);
             Assert.Equal(80, store.GetBalance("viewer"));
         }
-        finally
-        {
-            store.CloseConnection();
-        }
     }
 
     [Fact]
@@ -139,7 +119,7 @@ public sealed class EconomyBalanceTests
         using TemporaryDirectory directory = new();
         TokenService tokens = new(Path.Combine(directory.Path, "viewer_tokens.db"), static () => 0);
 
-        try
+        using (TokenDatabaseCleanup.For(tokens))
         {
             tokens.Award("charlie", 25);
             tokens.Award("Bob", 50);
@@ -163,10 +143,6 @@ public sealed class EconomyBalanceTests
             Assert.Equal(new TokenRankResult("bob", 50, 2), bob);
             Assert.Equal(new TokenRankResult("charlie", 25, 3), charlie);
         }
-        finally
-        {
-            tokens.Close();
-        }
     }
 
     [Fact]
@@ -176,7 +152,7 @@ public sealed class EconomyBalanceTests
         string databasePath = Path.Combine(directory.Path, "viewer_tokens.db");
         TokenStore store = new(databasePath);
 
-        try
+        using (TokenDatabaseCleanup.For(store))
         {
             store.AdjustBalance("viewer", int.MaxValue);
             store.AdjustBalance("viewer", 1);
@@ -184,10 +160,6 @@ public sealed class EconomyBalanceTests
 
             store.AdjustBalance("viewer", -int.MaxValue);
             Assert.Equal(0, store.GetBalance("viewer"));
-        }
-        finally
-        {
-            store.CloseConnection();
         }
 
         using (SqliteConnection connection = new($"Data Source={databasePath}"))
@@ -199,13 +171,9 @@ public sealed class EconomyBalanceTests
         }
 
         TokenStore reader = new(databasePath);
-        try
+        using (TokenDatabaseCleanup.For(reader))
         {
             Assert.Equal(0, reader.GetBalance("viewer"));
-        }
-        finally
-        {
-            reader.CloseConnection();
         }
     }
 }
