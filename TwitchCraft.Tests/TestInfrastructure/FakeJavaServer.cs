@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TwitchCraft_V1;
@@ -127,7 +128,7 @@ internal static class FakeJavaServer
         int expectedLineCount,
         CancellationToken cancellationToken)
         => WaitUntilAsync(
-            () => File.Exists(path) && ReadAllLinesShared(path).Count >= expectedLineCount,
+            () => File.Exists(path) && ReadLinesShared(path).Count() >= expectedLineCount,
             $"Expected at least {expectedLineCount} line(s) in '{path}' within 10 seconds.",
             cancellationToken);
 
@@ -233,21 +234,18 @@ internal static class FakeJavaServer
         return false;
     }
 
-    internal static List<string> ReadAllLinesShared(string path)
+    internal static IEnumerable<string> ReadLinesShared(string path)
     {
         if (!File.Exists(path))
         {
-            return [];
+            yield break;
         }
 
         using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         using StreamReader reader = new(stream);
-        List<string> lines = [];
         while (reader.ReadLine() is string line)
         {
-            lines.Add(line);
+            yield return line;
         }
-
-        return lines;
     }
 }

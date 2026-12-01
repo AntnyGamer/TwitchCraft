@@ -93,7 +93,7 @@ public sealed class EconomyPersistenceTests
         using TemporaryDirectory directory = new();
         string path = Path.Combine(directory.Path, "viewer_tokens.db");
         TokenService tokens = new(path, () => 0);
-        try
+        using (TokenDatabaseCleanup.For(tokens))
         {
             tokens.Load(0);
             Assert.Equal(2, tokens.Award(["alice", "bob"], 10));
@@ -113,10 +113,6 @@ public sealed class EconomyPersistenceTests
             Assert.Equal(15, tokens.GetBalance("alice"));
             Assert.Equal(15, tokens.GetBalance("bob"));
         }
-        finally
-        {
-            tokens.Close();
-        }
     }
 
     [Theory]
@@ -129,7 +125,7 @@ public sealed class EconomyPersistenceTests
         string databasePath = Path.Combine(directory.Path, "viewer_tokens.db");
         TokenStore writer = new(databasePath);
 
-        try
+        using (TokenDatabaseCleanup.For(writer))
         {
             if (failFirstWrite)
             {
@@ -158,13 +154,9 @@ public sealed class EconomyPersistenceTests
             Assert.Equal(50, writer.GetBalance("viewer"));
             Assert.Equal(0, writer.GetBalance("renameduser"));
         }
-        finally
-        {
-            writer.CloseConnection();
-        }
 
         TokenStore reader = new(databasePath);
-        try
+        using (TokenDatabaseCleanup.For(reader))
         {
             Assert.Equal(
                 FollowRewardResult.AlreadyRewarded,
@@ -172,10 +164,6 @@ public sealed class EconomyPersistenceTests
             Assert.Equal(0, restartedAward);
             Assert.Equal(50, reader.GetBalance("viewer"));
             Assert.Equal(0, reader.GetBalance("renameduser"));
-        }
-        finally
-        {
-            reader.CloseConnection();
         }
     }
 
@@ -186,16 +174,12 @@ public sealed class EconomyPersistenceTests
         using TemporaryDirectory directory = new();
         TokenStore store = new(Path.Combine(directory.Path, "viewer_tokens.db"));
 
-        try
+        using (TokenDatabaseCleanup.For(store))
         {
             Assert.Equal(FollowRewardResult.Failed, store.TryRewardFollower("not-a-user-id", "viewer", followedAt, 50, out _));
             Assert.Equal(FollowRewardResult.Failed, store.TryRewardFollower("123", "", followedAt, 50, out _));
             Assert.Equal(FollowRewardResult.Failed, store.TryRewardFollower("123", "viewer", followedAt, 0, out _));
             Assert.Equal(0, store.GetBalance("viewer"));
-        }
-        finally
-        {
-            store.CloseConnection();
         }
     }
 
@@ -207,7 +191,7 @@ public sealed class EconomyPersistenceTests
         string backupPath = Path.Combine(directory.Path, "backup", "viewer_tokens.db");
         TokenStore store = new(databasePath);
 
-        try
+        using (TokenDatabaseCleanup.For(store))
         {
             store.AdjustBalance("alice", 42);
             Assert.Equal(FollowRewardResult.Rewarded, store.TryRewardFollower(
@@ -215,13 +199,9 @@ public sealed class EconomyPersistenceTests
             Assert.True(store.TryBackup(backupPath));
             store.AdjustBalance("alice", 8);
         }
-        finally
-        {
-            store.CloseConnection();
-        }
 
         TokenStore backup = new(backupPath);
-        try
+        using (TokenDatabaseCleanup.For(backup))
         {
             Assert.Equal(42, backup.GetBalance("alice"));
             Assert.Equal(FollowRewardResult.AlreadyRewarded, backup.TryRewardFollower(
@@ -230,10 +210,6 @@ public sealed class EconomyPersistenceTests
             Assert.Equal(50, backup.GetBalance("follower"));
             Assert.Equal(0, backup.GetBalance("renamedfollower"));
             Assert.True(backup.TryOptimize());
-        }
-        finally
-        {
-            backup.CloseConnection();
         }
     }
 
@@ -244,15 +220,11 @@ public sealed class EconomyPersistenceTests
         string databasePath = Path.Combine(directory.Path, "viewer_tokens.db");
         TokenStore store = new(databasePath);
 
-        try
+        using (TokenDatabaseCleanup.For(store))
         {
             store.AdjustBalance("Bob", 7);
             store.AdjustBalance("alice", 3);
             Assert.True(store.TryExportJson());
-        }
-        finally
-        {
-            store.CloseConnection();
         }
 
         string exportPath = Path.Combine(directory.Path, "exports", "viewer_tokens.json");

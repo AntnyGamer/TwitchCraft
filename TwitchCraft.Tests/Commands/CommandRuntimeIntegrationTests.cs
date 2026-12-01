@@ -36,14 +36,14 @@ public sealed class CommandRuntimeIntegrationTests
             await QueueCommandAndWaitAsync(runtime, "!night", "viewer", cancellationToken);
 
             Assert.Equal(100, runtime.Tokens.GetBalance("viewer"));
-            Assert.Equal(commandCursor, FakeJavaServer.ReadAllLinesShared(config.Server.JarPath + ".stdin").Count);
+            Assert.Equal(commandCursor, FakeJavaServer.ReadLinesShared(config.Server.JarPath + ".stdin").Count());
 
             config.Settings.CommandCustomizations["night"].Enabled = true;
             await runtime.ApplySettingsAsync(config);
             await QueueCommandAndWaitAsync(runtime, "!night", "viewer", cancellationToken);
 
             await FakeJavaServer.WaitForLineCountAsync(config.Server.JarPath + ".stdin", commandCursor + 2, cancellationToken);
-            List<string> commands = FakeJavaServer.ReadAllLinesShared(config.Server.JarPath + ".stdin").Skip(commandCursor).ToList();
+            List<string> commands = FakeJavaServer.ReadLinesShared(config.Server.JarPath + ".stdin").Skip(commandCursor).ToList();
 
             Assert.Equal(85, runtime.Tokens.GetBalance("viewer"));
             Assert.Equal("time set night", commands[0]);
@@ -81,7 +81,7 @@ public sealed class CommandRuntimeIntegrationTests
             await QueueCommandAndWaitAsync(runtime, "!night", "bob", cancellationToken);
 
             await FakeJavaServer.WaitForLineCountAsync(config.Server.JarPath + ".stdin", commandCursor + 4, cancellationToken);
-            List<string> commands = FakeJavaServer.ReadAllLinesShared(config.Server.JarPath + ".stdin").Skip(commandCursor).ToList();
+            List<string> commands = FakeJavaServer.ReadLinesShared(config.Server.JarPath + ".stdin").Skip(commandCursor).ToList();
 
             Assert.Equal(4, commands.Count);
             Assert.Equal(85, runtime.Tokens.GetBalance("alice"));
@@ -100,7 +100,7 @@ public sealed class CommandRuntimeIntegrationTests
             await QueueCommandAndWaitAsync(runtime, "!night", "dave", cancellationToken);
 
             await FakeJavaServer.WaitForLineCountAsync(config.Server.JarPath + ".stdin", commandCursor + 6, cancellationToken);
-            commands = FakeJavaServer.ReadAllLinesShared(config.Server.JarPath + ".stdin").Skip(commandCursor).ToList();
+            commands = FakeJavaServer.ReadLinesShared(config.Server.JarPath + ".stdin").Skip(commandCursor).ToList();
 
             Assert.Equal(6, commands.Count);
             Assert.Equal(85, runtime.Tokens.GetBalance("carol"));
@@ -136,7 +136,7 @@ public sealed class CommandRuntimeIntegrationTests
                 "Sidebar cleanup was not sent through local RCON within 10 seconds.",
                 cancellationToken);
 
-            List<string> startupCommands = FakeJavaServer.ReadAllLinesShared(config.Server.JarPath + ".stdin");
+            List<string> startupCommands = FakeJavaServer.ReadLinesShared(config.Server.JarPath + ".stdin").ToList();
             Assert.DoesNotContain("scoreboard objectives remove tc_playerlist", startupCommands);
             Assert.DoesNotContain("scoreboard objectives remove tc_health", startupCommands);
         }
@@ -378,7 +378,7 @@ public sealed class CommandRuntimeIntegrationTests
             () => FakeJavaServer.AnyLineShared(config.Server.JarPath + ".stdin", line => line == restore),
             "Startup maintenance commands did not complete within 10 seconds.",
             cancellationToken);
-        return FakeJavaServer.ReadAllLinesShared(config.Server.JarPath + ".stdin").Count;
+        return FakeJavaServer.ReadLinesShared(config.Server.JarPath + ".stdin").Count();
     }
 
     private static async Task QueueCommandAndWaitAsync(

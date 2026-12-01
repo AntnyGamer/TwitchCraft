@@ -16,37 +16,7 @@ internal static partial class StatisticsStore
 
         ConfigurationStore.EnsureWorkDir();
 
-        SqliteConnectionStringBuilder builder = new()
-        {
-            DataSource = DatabasePath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            Cache = SqliteCacheMode.Shared
-        };
-
-        SqliteConnection connection = new(builder.ToString());
-        try
-        {
-            connection.Open();
-            using (SqliteCommand command = connection.CreateCommand())
-            {
-                command.CommandText = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000;";
-                command.ExecuteNonQuery();
-            }
-
-            EnsureSchemaNoLock(connection);
-            return _connection = connection;
-        }
-        catch
-        {
-            try
-            {
-                connection.Dispose();
-            }
-            catch
-            {
-            }
-            throw;
-        }
+        return _connection = FileSystemHelper.OpenSqliteDatabase(DatabasePath, EnsureSchemaNoLock);
     }
 
     private static void EnsureSchemaNoLock(SqliteConnection connection)

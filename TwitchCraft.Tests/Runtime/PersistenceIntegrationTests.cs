@@ -152,6 +152,22 @@ public sealed class PersistenceIntegrationTests : IDisposable
     {
         Assert.True(StatisticsStore.ApplyDeathScore(3, 90, out long deaths));
         Assert.Equal(3, deaths);
+
+        Assert.True(StatisticsStore.SaveDeathBaseline(10));
+        Assert.True(StatisticsStore.ApplyDeathScore(10, 30, out deaths));
+        Assert.Equal(0, deaths);
+        Assert.True(StatisticsStore.ApplyDeathScore(2, 30, out deaths));
+        Assert.Equal(0, deaths);
+        StatisticsStore.CloseConnection();
+
+        Assert.True(StatisticsStore.ApplyDeathScore(3, 45, out deaths));
+        Assert.Equal(1, deaths);
+        LifetimeStatistics beforeReset = Assert.IsType<LifetimeStatistics>(StatisticsStore.LoadGlobal());
+        Assert.Equal(4, beforeReset.Deaths);
+        Assert.Equal(3, beforeReset.LastDeathScore);
+        Assert.Equal(90, beforeReset.LongestSurvivalSeconds);
+        Assert.Equal(45, beforeReset.ShortestSurvivalSeconds);
+
         List<string> refreshes = [];
         StatisticsService service = CreateStatistics([], [], refreshes);
         service.RecordSession();
@@ -162,7 +178,7 @@ public sealed class PersistenceIntegrationTests : IDisposable
         StatisticsSnapshot before = service.GetSnapshot(TestContext.Current.CancellationToken);
         Assert.Equal("viewer", before.TotalNicestViewer);
         Assert.Equal(TimeSpan.FromSeconds(90), before.LongestTimeSurvived);
-        Assert.Equal(3, before.TotalDeaths);
+        Assert.Equal(4, before.TotalDeaths);
 
         using (SqliteConnection connection = new(new SqliteConnectionStringBuilder
         {
@@ -181,7 +197,7 @@ public sealed class PersistenceIntegrationTests : IDisposable
             Assert.Equal(1, failed.TotalGameCommandsRun);
             Assert.Equal(25, failed.TotalTokensSpent);
             Assert.Equal(2, failed.TotalEffectsGiven);
-            Assert.Equal(3, failed.TotalDeaths);
+            Assert.Equal(4, failed.TotalDeaths);
             Assert.Equal("!heal", failed.TotalMostUsedCommand);
             Assert.Equal("viewer", failed.TotalNicestViewer);
             Assert.Equal(1, StatisticsStore.LoadGlobal()!.CommandUseCounts["heal"]);
