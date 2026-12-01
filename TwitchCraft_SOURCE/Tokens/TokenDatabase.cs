@@ -423,52 +423,14 @@ internal sealed partial class TokenStore
             {
             }
             _connection = null;
-            _schemaInitialized = false;
         }
 
         FileSystemHelper.EnsureParentDir(_dbPath);
-        SqliteConnectionStringBuilder builder = new()
-        {
-            DataSource = _dbPath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            Cache = SqliteCacheMode.Shared
-        };
-
-        SqliteConnection connection = new(builder.ToString());
-        try
-        {
-            connection.Open();
-            ConfigureConnectionNoLock(connection);
-            EnsureSchemaNoLock(connection);
-            return _connection = connection;
-        }
-        catch
-        {
-            try
-            {
-                connection.Dispose();
-            }
-            catch
-            {
-            }
-            throw;
-        }
+        return _connection = FileSystemHelper.OpenSqliteDatabase(_dbPath, EnsureSchemaNoLock);
     }
 
-    private static void ConfigureConnectionNoLock(SqliteConnection connection)
+    private static void EnsureSchemaNoLock(SqliteConnection connection)
     {
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000;";
-        command.ExecuteNonQuery();
-    }
-
-    private void EnsureSchemaNoLock(SqliteConnection connection)
-    {
-        if (_schemaInitialized)
-        {
-            return;
-        }
-
         try
         {
             using SqliteCommand command = connection.CreateCommand();
@@ -490,7 +452,6 @@ internal sealed partial class TokenStore
                 );
                 """;
             command.ExecuteNonQuery();
-            _schemaInitialized = true;
         }
         catch (Exception ex)
         {

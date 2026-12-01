@@ -28,6 +28,41 @@ internal static class FileSystemHelper
         }
     }
 
+    public static SqliteConnection OpenSqliteDatabase(string path, Action<SqliteConnection> initializeSchema)
+    {
+        SqliteConnectionStringBuilder builder = new()
+        {
+            DataSource = path,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Cache = SqliteCacheMode.Shared
+        };
+
+        SqliteConnection connection = new(builder.ToString());
+        try
+        {
+            connection.Open();
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000;";
+                command.ExecuteNonQuery();
+            }
+
+            initializeSchema(connection);
+            return connection;
+        }
+        catch
+        {
+            try
+            {
+                connection.Dispose();
+            }
+            catch
+            {
+            }
+            throw;
+        }
+    }
+
     public static void BackupSqliteDatabase(SqliteConnection source, string destinationPath)
     {
         EnsureParentDir(destinationPath);

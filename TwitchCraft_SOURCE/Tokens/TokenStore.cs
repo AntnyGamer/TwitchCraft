@@ -44,7 +44,6 @@ internal sealed partial class TokenStore(string path)
     private SqliteParameter? _upsertBalanceValue;
     private SqliteCommand? _deleteBalanceCommand;
     private SqliteParameter? _deleteBalanceUsername;
-    private bool _schemaInitialized;
 
     internal bool TryBackup(string destinationPath)
     {
@@ -475,7 +474,6 @@ internal sealed partial class TokenStore(string path)
                 _databaseSessionLock?.Dispose();
                 _databaseSessionLock = null;
                 _connection = null;
-                _schemaInitialized = false;
                 _balances.Clear();
                 _loadedUsers.Clear();
             }
