@@ -69,45 +69,35 @@ public sealed class EconomyBalanceTests
     public void PositiveAwards_RespectMaximumBalanceAndPreserveSpending()
     {
         using TemporaryDirectory directory = new();
-        TokenStore store = new(Path.Combine(directory.Path, "viewer_tokens.db"));
-
-        using (TokenDatabaseCleanup.For(store))
-        {
-            store.AdjustBalance("viewer", 90);
-            store.AdjustBalance("viewer", 25, maximumBalance: 100);
-            Assert.Equal(100, store.GetBalance("viewer"));
-
-            Assert.True(store.TrySpend("viewer", 30));
-            Assert.Equal(70, store.GetBalance("viewer"));
-            store.AdjustBalance("viewer", 50, maximumBalance: 100);
-            Assert.Equal(100, store.GetBalance("viewer"));
-        }
-    }
-
-    [Fact]
-    public void Adjust_UsesLiveBalanceLimitAndInvalidatesCachedBalancesWhenLowered()
-    {
-        using TemporaryDirectory directory = new();
         int maximumBalance = 100;
         TokenService tokens = new(Path.Combine(directory.Path, "viewer_tokens.db"), () => maximumBalance);
+
         using (TokenDatabaseCleanup.For(tokens))
         {
-            Assert.Equal(90, tokens.Adjust("alice", 90));
-            Assert.Equal(0, tokens.Adjust("alice", 0));
-            Assert.Equal(2, tokens.Adjust(["alice", "bob"], 20));
-            Assert.Equal(100, tokens.GetBalance("alice"));
-            Assert.Equal(20, tokens.GetBalance("bob"));
-            Assert.True(tokens.Adjust([new KeyValuePair<string, int>("alice", -25), new("bob", 100)]));
-            Assert.Equal(75, tokens.GetBalance("alice"));
-            Assert.Equal(100, tokens.GetBalance("bob"));
+            Assert.Equal(90, tokens.Adjust("viewer", 90));
+            Assert.Equal(0, tokens.Adjust("viewer", 0));
+            tokens.Adjust("viewer", 25);
+            Assert.Equal(100, tokens.GetBalance("viewer"));
 
+            Assert.True(tokens.TrySpend("viewer", 30));
+            Assert.Equal(70, tokens.GetBalance("viewer"));
+            tokens.Adjust("viewer", 50);
+            Assert.Equal(100, tokens.GetBalance("viewer"));
+
+            Assert.Equal(1, tokens.Adjust(["viewer", "bob"], 20));
+            Assert.Equal(100, tokens.GetBalance("viewer"));
+            Assert.Equal(20, tokens.GetBalance("bob"));
+            Assert.True(tokens.Adjust([new KeyValuePair<string, int>("viewer", -25), new("bob", 100)]));
+            Assert.Equal(75, tokens.GetBalance("viewer"));
+            Assert.Equal(100, tokens.GetBalance("bob"));
             Assert.Equal(0, tokens.Adjust(Array.Empty<string>(), 10));
             Assert.True(tokens.Adjust(Array.Empty<KeyValuePair<string, int>>()));
+
             maximumBalance = 50;
             tokens.ApplyMaximumBalance(maximumBalance);
-            Assert.Equal(50, tokens.GetBalance("alice"));
+            Assert.Equal(50, tokens.GetBalance("viewer"));
             Assert.Equal(50, tokens.GetBalance("bob"));
-            Assert.Equal(0, tokens.Adjust("alice", 10));
+            Assert.Equal(0, tokens.Adjust("viewer", 10));
         }
     }
 
