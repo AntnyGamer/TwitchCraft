@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TwitchCraft_V1;
@@ -91,7 +92,7 @@ internal sealed class MinecraftRuntimeScenario : IAsyncDisposable
     internal Task DispatchAsync(string payload, string sender = "viewer", bool isModerator = false)
         => Runtime.DispatchAsync(payload, "!", sender, isModerator, Token);
 
-    internal int CaptureCommandCursor() => FakeJavaServer.ReadAllLinesShared(JarPath + ".stdin").Count;
+    internal int CaptureCommandCursor() => FakeJavaServer.ReadLinesShared(JarPath + ".stdin").Count();
 
     internal void SetItemResponsesHeld(bool held)
     {
@@ -125,7 +126,7 @@ internal sealed class MinecraftRuntimeScenario : IAsyncDisposable
         await FakeJavaServer.WaitUntilAsync(
             () =>
             {
-                lines = FakeJavaServer.ReadAllLinesShared(JarPath + ".stdin");
+                lines = FakeJavaServer.ReadLinesShared(JarPath + ".stdin").ToList();
                 if (lines.Count <= cursor)
                 {
                     return false;

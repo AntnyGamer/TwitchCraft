@@ -132,7 +132,7 @@ public sealed class GameplayCommandIntegrationTests
 
         await scenario.DispatchAsync("!fireworks all");
         await FakeJavaServer.WaitUntilAsync(
-            () => FakeJavaServer.ReadAllLinesShared(scenario.JarPath + ".stdin").Skip(cursor)
+            () => FakeJavaServer.ReadLinesShared(scenario.JarPath + ".stdin").Skip(cursor)
                 .Count(command => command.Contains("run summon firework_rocket ", StringComparison.Ordinal)) >= 10,
             "The fireworks celebration did not complete all ten rockets.",
             scenario.Token);
