@@ -285,7 +285,7 @@ Apache v2.
    END OF TERMS AND CONDITIONS
 
 ============================================================
-                SQLITE 3.54.1 (NATIVE ENGINE)
+                SQLITE 3.55.0 (NATIVE ENGINE)
 ============================================================
 
 SQLite is public-domain software.
