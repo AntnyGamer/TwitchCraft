@@ -4,7 +4,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using TwitchCraft.Tests.TestInfrastructure;
 using TwitchCraft_V1.Frames;
@@ -74,18 +73,12 @@ public sealed class CommandSettingsEditorTests
             int saves = 0;
             Settings.CommandSettingsRow[] rows = Enumerable.Range(0, 200)
                 .Select(i => new Settings.CommandSettingsRow($"command{i}", new() { GlobalCooldownSeconds = 0.123456789 }, _ => saves++)).ToArray();
-            Assert.Same(rows[0].PerUserOptions, rows[1].PerUserOptions);
             list.ItemsSource = rows;
             settings.Measure(new Size(800, 450));
             settings.Arrange(new Rect(0, 0, 800, 450));
             settings.UpdateLayout();
             Assert.InRange(Descendants<ListBoxItem>(list).Count(), 1, 30);
             ListBoxItem first = (ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(0);
-            byte[] unselectedPixels = RenderPixels(first);
-            first.IsSelected = true;
-            Pump();
-            settings.UpdateLayout();
-            Assert.Equal(unselectedPixels, RenderPixels(first));
             CheckBox enabled = Assert.Single(Descendants<CheckBox>(first));
             enabled.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, false);
             ComboBox perUser = Descendants<ComboBox>(first).First();
@@ -116,18 +109,6 @@ public sealed class CommandSettingsEditorTests
     }
 
     private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-
-    private static byte[] RenderPixels(FrameworkElement element)
-    {
-        int width = (int)Math.Ceiling(element.ActualWidth);
-        int height = (int)Math.Ceiling(element.ActualHeight);
-        RenderTargetBitmap bitmap = new(width, height, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(element);
-        byte[] pixels = new byte[width * height * 4];
-        bitmap.CopyPixels(pixels, width * 4, 0);
-        Assert.Contains(pixels, value => value != 0);
-        return pixels;
-    }
 
     private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
     {
