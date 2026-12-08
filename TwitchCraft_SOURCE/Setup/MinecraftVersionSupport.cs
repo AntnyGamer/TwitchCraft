@@ -19,7 +19,8 @@ internal static class MinecraftVersionSupport
         "zombie_nautilus",
         "camel_husk",
         "parched",
-        "sulfur_cube"
+        "sulfur_cube",
+        "frostbite"
     ];
 
     private static readonly string[] AdditionalLootTables =
@@ -62,7 +63,8 @@ internal static class MinecraftVersionSupport
         new("26.1.1", "", 25, 101, 1, true, true, true, true, 11, 13),
         new("26.1.2", "", 25, 101, 1, true, true, true, true, 11, 13),
         new("26.2", "26.2.0", 25, 107, 1, true, true, true, true, 12, 13),
-        new("26.3", "26.3.0", 25, 121, 0, true, true, true, true, 12, 16) // 16 = Trial Chambers + Abandoned Camp loot tables
+        new("26.3", "26.3.0", 25, 121, 0, true, true, true, true, 12, 16), // 16 = Trial Chambers + Abandoned Camp loot tables
+        new("26.4", "26.4.0", 25, 129, 0, true, true, true, true, 13, 16)
     ];
 
     private static readonly Dictionary<string, MinecraftVersionInfo> VersionMap = BuildVersionMap();
