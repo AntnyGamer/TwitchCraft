@@ -3,7 +3,7 @@
 ## Requirements
 
 - Windows 10 or 11, 64-bit
-- Minecraft Java Edition 1.20.5–1.21.11 or 26.1.0–26.3.0
+- Minecraft Java Edition 1.20.5–1.21.11 or 26.1.0–26.4.0
 - A Twitch account for the bot; using a separate account is recommended
 
 Install the Java Development Kit required by the Minecraft server version:
@@ -11,7 +11,7 @@ Install the Java Development Kit required by the Minecraft server version:
 | Minecraft version | Required Java |
 |---|---:|
 | 1.20.5–1.21.11 | JDK 21 |
-| 26.1.0–26.3.0 | JDK 25 |
+| 26.1.0–26.4.0 | JDK 25 |
 
 Use the 64-bit Windows installer. TwitchCraft checks `JAVA_HOME`, `PATH`, and common Java installation folders.
 

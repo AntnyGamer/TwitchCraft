@@ -24,6 +24,12 @@ public sealed partial class MainHandler
             return false;
         }
 
+        if (!RemoteControlEnabled && !MinecraftServerReady)
+        {
+            _shellWindow?.AddChatLogLine("Manual command was not sent because the Minecraft server is not ready.");
+            return false;
+        }
+
         try
         {
             using CancellationTokenSource timeoutCts = new(RemoteControlEnabled ? RCONTimeout : ManualCommandTimeout);

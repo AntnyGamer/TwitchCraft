@@ -14,6 +14,7 @@ internal static class Catalogs
         new() { ID = "darkness", MinSeconds = 15, MaxSeconds = 20, MinAmplifier = 0, MaxAmplifier = 0 },
         new() { ID = "dolphins_grace", MinSeconds = 20, MaxSeconds = 80, MinAmplifier = 0, MaxAmplifier = 4 },
         new() { ID = "fire_resistance", MinSeconds = 20, MaxSeconds = 80, MinAmplifier = 0, MaxAmplifier = 0 },
+        new() { ID = "freezing", MinSeconds = 10, MaxSeconds = 20, MinAmplifier = 0, MaxAmplifier = 0 },
         new() { ID = "glowing", MinSeconds = 20, MaxSeconds = 80, MinAmplifier = 0, MaxAmplifier = 0 },
         new() { ID = "haste", MinSeconds = 20, MaxSeconds = 80, MinAmplifier = 0, MaxAmplifier = 4 },
         new() { ID = "health_boost", MinSeconds = 20, MaxSeconds = 80, MinAmplifier = 0, MaxAmplifier = 4 },
@@ -108,8 +109,9 @@ internal static class Catalogs
         List<EffectDefinition> effects = new(BaseEffects.Length);
         foreach (EffectDefinition effect in BaseEffects)
         {
-            if (!string.IsNullOrWhiteSpace(minecraftVersion) &&
-                !MinecraftVersionSupport.SupportsStatusEffect(minecraftVersion, effect.ID))
+            if (string.IsNullOrWhiteSpace(minecraftVersion)
+                ? effect.ID == "freezing"
+                : !MinecraftVersionSupport.SupportsStatusEffect(minecraftVersion, effect.ID))
             {
                 continue;
             }
