@@ -24,7 +24,7 @@ public sealed partial class MainHandler
             return false;
         }
 
-        if (!MinecraftServerReady)
+        if (!RemoteControlEnabled && !MinecraftServerReady)
         {
             _shellWindow?.AddChatLogLine("Manual command was not sent because the Minecraft server is not ready.");
             return false;
