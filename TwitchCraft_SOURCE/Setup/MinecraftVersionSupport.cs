@@ -106,6 +106,7 @@ internal static class MinecraftVersionSupport
         return normalizedEffectID switch
         {
             "infested" or "trial_omen" => version.DataPackFormatMajor >= 48,
+            "freezing" => version.DataPackFormatMajor >= 129,
             _ => true
         };
     }
