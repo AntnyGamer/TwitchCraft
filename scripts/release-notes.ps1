@@ -14,7 +14,7 @@ $entry = [regex]::Match($changelog, "(?ms)^## \[$escaped\][^\r\n]*\r?\n(.*?)(?=^
 if (-not $entry.Success -or -not $entry.Groups[1].Value.Trim()) { throw 'Missing changelog entry.' }
 $catalog = Get-Content "$root/TwitchCraft_SOURCE/Setup/MinecraftVersionSupport.cs" -Raw
 $versions = @([regex]::Matches($catalog, '(?m)^\s*new\("([\d.]+)", "([\d.]*)", (\d+),') | ForEach-Object {
-    [pscustomobject]@{ ID = $_.Groups[1].Value; Display = if ($_.Groups[2].Value) { $_.Groups[2].Value } else { $_.Groups[1].Value }; JDK = $_.Groups[3].Value }
+    [pscustomobject]@{ Display = if ($_.Groups[2].Value) { $_.Groups[2].Value } else { $_.Groups[1].Value }; JDK = $_.Groups[3].Value }
 })
 $setup = Get-Content "$root/TwitchCraft_SOURCE/Frames/Setup.xaml.cs" -Raw
 $preferred = [regex]::Match($setup, 'DefaultMinecraftVersion\s*=\s*"([\d.]+)"').Groups[1].Value
