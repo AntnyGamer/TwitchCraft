@@ -10,7 +10,6 @@ on:
 
 concurrency:
   group: twitchcraft-release
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -78,7 +77,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_VERSION: ${{ inputs.version }}
-          RELEASE_SHA: ${{ github.sha }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          gh release create "v$env:RELEASE_VERSION" release/TwitchCraft.zip --target $env:RELEASE_SHA --title "TwitchCraft: v$env:RELEASE_VERSION" --notes-file release/notes.md --draft
+          gh release create "v$env:RELEASE_VERSION" release/TwitchCraft.zip --target $env:GITHUB_SHA --title "TwitchCraft: v$env:RELEASE_VERSION" --notes-file release/notes.md --draft
