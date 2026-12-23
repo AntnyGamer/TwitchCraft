@@ -7,7 +7,7 @@
 ============================================================
 
   - Windows 10/11 (64-bit)
-  - Use Minecraft Java Edition version 1.20.5–1.21.11 or 26.1.0–26.4.1
+  - Use Minecraft Java Edition version 1.20.5–1.21.11 or 26.1.0–26.4.1 (26.3.0 preferred)
   - Install the correct Java Development Kit (JDK) version for the Minecraft version you plan to run
 
 ============================================================
