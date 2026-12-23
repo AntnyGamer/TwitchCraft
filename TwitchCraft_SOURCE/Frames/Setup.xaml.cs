@@ -14,7 +14,7 @@ namespace TwitchCraft_V1.Frames;
 
 public partial class Setup : UserControl
 {
-    private const string DefaultMinecraftVersion = "26.2.0";
+    private const string DefaultMinecraftVersion = "26.3.0";
     private const int SHA1HexLength = 40;
     private const int DownloadBufferSize = 256 * 1024;
     private const long MaxServerJarDownloadBytes = 1024L * 1024L * 1024L;

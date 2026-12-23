@@ -2,10 +2,24 @@
 
 All notable changes to this project are documented here. Release entries are listed in reverse chronological order.
 
-## [1.10.1.0] - Unreleased
+## [1.10.1] - Unreleased
 
-- Improved WPF log responsiveness with 25 ms UI batching, incremental text updates, and more precise scroll position preservation
-- Simplified redundant source comments and refreshed application version metadata
+- Added support for Minecraft versions 26.4.0 and 26.4.1
+- 26.3 is now treated as the preferred version
+- Added the Freezing effect for Minecraft versions 26.4 and newer
+- Reduced the maximum server RAM allocation from 256GB to 128GB
+- Heavily improved Twitch and Minecraft log responsiveness
+- Improved RCON handling and server startup reliability
+- Pending minigame bets are now automatically refunded after a crash
+- Improved token handling, command refunds, and passive token rewards
+- Improved command execution and temporary heart-effect handling
+- Improved Twitch chat relay and bot message verbosity handling
+- Recognized bot accounts are no longer included in token leaderboards
+- Improved automatic backups and statistics handling
+- Improved testing and release infrastructure
+- Updated NuGet packages and documentation
+- Minor UI and usability improvements
+- Numerous bug fixes, performance optimizations, and code simplifications
 
 ## [1.10.0.1] - 2026-10-17
 
