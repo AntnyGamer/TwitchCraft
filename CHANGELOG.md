@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Release entries are listed in reverse chronological order.
 
-## [1.10.1.0] - Unreleased
+## [1.10.1] - Unreleased
 
 - Added support for Minecraft versions 26.4.0 and 26.4.1
 - 26.3 is now treated as the preferred version
