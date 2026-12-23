@@ -245,7 +245,7 @@
 
                 <TextBlock x:Name="MCVersion"
                            Width="170"
-                           Text="Minecraft 26.2.0"
+                           Text="Minecraft 26.3.0"
                            FontFamily="Cascadia Mono"
                            FontSize="12"
                            Foreground="#C6C6C6"
