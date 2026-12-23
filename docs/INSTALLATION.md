@@ -3,7 +3,7 @@
 ## Requirements
 
 - Windows 10 or 11, 64-bit
-- Minecraft Java Edition 1.20.5–1.21.11 or 26.1.0–26.4.1 (26.3.0 preferred)
+- Minecraft Java Edition 1.20.5–1.21.11 or 26.1.0–26.4.1
 - A Twitch account for the bot; using a separate account is recommended
 
 Install the Java Development Kit required by the Minecraft server version:
