@@ -43,6 +43,7 @@ jobs:
           $report = Get-ChildItem "TestResults\coverage.cobertura.*.xml" | Select-Object -First 1
           if (-not $report) { throw "Coverage report not found." }
           [xml]$coverage = Get-Content $report.FullName
+          if ([double]$coverage.coverage.'lines-valid' -le 0) { throw "Coverage report has no valid lines." }
           $lineCoverage = [double]$coverage.coverage.'lines-covered' / [double]$coverage.coverage.'lines-valid' * 100
           Write-Host "Line coverage: $($lineCoverage.ToString('0.00'))%"
           if ($lineCoverage -lt 50) { throw "Line coverage fell below 50%." }
