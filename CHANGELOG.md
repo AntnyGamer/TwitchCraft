@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Release entries are lis
 
 ## [1.10.1.0] - Unreleased
 
+- Added support for Minecraft 26.4.1
+- Automated draft release packaging and changelog-based release notes
+- Updated installation and release documentation
 - Improved WPF log responsiveness with 25 ms UI batching, incremental text updates, and more precise scroll position preservation
 - Simplified redundant source comments and refreshed application version metadata
 
