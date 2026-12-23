@@ -57,4 +57,4 @@ $($entry.Groups[1].Value.Trim())
 
 Enjoy!
 "@
-Set-Content -LiteralPath $OutputPath -Value $notes -Encoding utf8
+Set-Content -LiteralPath $OutputPath -Value $notes.TrimEnd() -Encoding utf8 -NoNewline
