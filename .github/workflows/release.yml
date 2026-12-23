@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Public release version (without v)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - name: Validate and build
+        run: |
+          dotnet restore TwitchCraft.slnx
+          dotnet format TwitchCraft.slnx --verify-no-changes --no-restore
+          dotnet build TwitchCraft.slnx -c Release --no-restore
+          Push-Location TwitchCraft.Tests
+          dotnet test --project TwitchCraft.Tests.csproj -c Release --no-build --results-directory ..\TestResults --coverlet --coverlet-output-format cobertura
+          Pop-Location
+          $report = Get-ChildItem "TestResults\coverage.cobertura.*.xml" | Select-Object -First 1
+          if (-not $report) { throw "Coverage report not found." }
+          [xml]$coverage = Get-Content $report.FullName
+          if ([double]$coverage.coverage.'lines-valid' -le 0 -or [double]$coverage.coverage.'lines-covered' / [double]$coverage.coverage.'lines-valid' -lt 0.5) { throw "Coverage below 50%." }
+      - name: Publish and package
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP publish
+          dotnet publish TwitchCraft_SOURCE/TwitchCraft.csproj -c Release -r win-x64 --self-contained true -o $publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None
+          $stage = Join-Path $env:RUNNER_TEMP package
+          New-Item -ItemType Directory -Path "$stage/licenses" -Force | Out-Null
+          Copy-Item "$publish/TwitchCraft.exe", "TwitchCraft_SOURCE/Assets/README.txt" $stage
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt "$stage/licenses"
+          New-Item -ItemType Directory -Path release -Force | Out-Null
+          Compress-Archive -Path "$stage/*" -DestinationPath release/TwitchCraft.zip -CompressionLevel Optimal
+      - name: Generate release notes
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          ./scripts/release-notes.ps1 -Version $env:RELEASE_VERSION -OutputPath release/notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  release:
+    needs: package
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          gh release create "v$env:RELEASE_VERSION" release/TwitchCraft.zip --target $env:RELEASE_SHA --title "TwitchCraft $env:RELEASE_VERSION" --notes-file release/notes.md --draft
