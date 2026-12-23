@@ -80,4 +80,5 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
           RELEASE_SHA: ${{ github.sha }}
         run: |
-          gh release create "v$env:RELEASE_VERSION" release/TwitchCraft.zip --target $env:RELEASE_SHA --title "TwitchCraft $env:RELEASE_VERSION" --notes-file release/notes.md --draft
+          $PSNativeCommandUseErrorActionPreference = $true
+          gh release create "v$env:RELEASE_VERSION" release/TwitchCraft.zip --target $env:RELEASE_SHA --title "TwitchCraft: v$env:RELEASE_VERSION" --notes-file release/notes.md --draft
